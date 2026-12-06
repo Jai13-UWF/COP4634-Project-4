@@ -1,5 +1,6 @@
-
 #include <iostream>
+#include <iomanip>
+#include <ctime>
 
 using namespace std;
 
@@ -46,16 +47,40 @@ void readCol() {
     }
 }
 
+// Measures the average runtime of an operation over 10 repetitions
+double measureTime(void (*operation)()) {
+    timespec start, end;
+
+    clock_gettime(CLOCK_MONOTONIC, &start);
+
+    for (int i = 0; i < 10; i++) {
+        operation();
+    }
+
+    clock_gettime(CLOCK_MONOTONIC, &end);
+
+    double elapsed = (end.tv_sec - start.tv_sec)
+                   + (end.tv_nsec - start.tv_nsec) / 1e9;
+
+    return elapsed / 10;
+}
+
 int main() {
     cout << "Memory Management Project" << endl;
 
-    // Test all four memory-access operations
-    writeRow();
-    writeCol();
-    readRow();
-    readCol();
+    // Measure the average runtime of all four operations
+    double writeRowTime = measureTime(writeRow);
+    double writeColTime = measureTime(writeCol);
+    double readRowTime = measureTime(readRow);
+    double readColTime = measureTime(readCol);
 
-    cout << "All memory operations complete." << endl;
+    // Display results in seconds
+    cout << fixed << setprecision(6);
+
+    cout << "Write Row: " << writeRowTime << " seconds" << endl;
+    cout << "Write Col: " << writeColTime << " seconds" << endl;
+    cout << "Read Row:  " << readRowTime << " seconds" << endl;
+    cout << "Read Col:  " << readColTime << " seconds" << endl;
 
     return 0;
 }
